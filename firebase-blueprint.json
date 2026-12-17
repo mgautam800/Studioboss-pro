@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "StudioUserProfile": {
+      "title": "StudioUserProfile",
+      "description": "Authenticated StudioBoss Pro creator profile and workspace defaults.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Creator display name."
+        },
+        "studioHandle": {
+          "type": "string",
+          "description": "Creator studio handle."
+        },
+        "defaultAspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1", "4:5", "21:9"],
+          "description": "Default timeline aspect ratio."
+        },
+        "proTier": {
+          "type": "boolean",
+          "description": "Whether Pro monthly tier is synced."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on profile update."
+        }
+      },
+      "required": ["userId", "displayName", "studioHandle", "defaultAspectRatio", "proTier", "createdAt", "updatedAt"]
+    },
+    "CloudProjectBackup": {
+      "title": "CloudProjectBackup",
+      "description": "Cloud-synced video, photo, or audio studio project timeline and grading recipe.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Project title."
+        },
+        "projectType": {
+          "type": "string",
+          "enum": ["PHOTO", "VIDEO", "AUDIO", "AI_ART", "AI_MUSIC"],
+          "description": "Studio project type."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "description": "Canvas aspect ratio label."
+        },
+        "resolutionLabel": {
+          "type": "string",
+          "description": "Target export resolution label."
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Project duration in milliseconds."
+        },
+        "clipCount": {
+          "type": "integer",
+          "description": "Number of timeline clips or layers."
+        },
+        "configMap": {
+          "type": "object",
+          "description": "Native Firestore map of timeline, color, LUT, keyframe, and audio configuration."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Optional list of up to 10 project tags."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on last sync."
+        }
+      },
+      "required": ["userId", "name", "projectType", "aspectRatio", "resolutionLabel", "durationMs", "clipCount", "configMap", "createdAt", "updatedAt"]
+    },
+    "CloudPresetTemplate": {
+      "title": "CloudPresetTemplate",
+      "description": "Reusable cloud LUT, speed curve, transition, or studio preset saved by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Preset title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["LUT", "SPEED_CURVE", "VIDEO_TEMPLATE", "AUDIO_CHAIN", "PHOTO_LOOK"],
+          "description": "Preset category."
+        },
+        "lutName": {
+          "type": "string",
+          "description": "Color LUT preset identifier."
+        },
+        "speedPreset": {
+          "type": "string",
+          "description": "Speed curve preset identifier."
+        },
+        "transitionName": {
+          "type": "string",
+          "description": "Transition effect name."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "description": "Preset aspect ratio."
+        },
+        "brightness": {
+          "type": "number",
+          "description": "Brightness adjustment."
+        },
+        "contrast": {
+          "type": "number",
+          "description": "Contrast adjustment."
+        },
+        "saturation": {
+          "type": "number",
+          "description": "Saturation adjustment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["userId", "title", "category", "lutName", "speedPreset", "transitionName", "aspectRatio", "brightness", "contrast", "saturation", "createdAt", "updatedAt"]
+    },
+    "CloudExportRecord": {
+      "title": "CloudExportRecord",
+      "description": "Cloud log of completed exports for cross-device studio tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Exported project name."
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["PHOTO", "VIDEO", "AUDIO"],
+          "description": "Media type."
+        },
+        "format": {
+          "type": "string",
+          "enum": ["JPEG", "PNG", "MP4", "WAV", "M4A"],
+          "description": "Output file format."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Output resolution or bitrate string."
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "description": "Export file size in bytes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on export completion."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["userId", "projectName", "mediaType", "format", "resolution", "fileSizeBytes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudioUserProfile" },
+      "description": "User studio profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/cloudProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/CloudProjectBackup" },
+      "description": "User-scoped cloud backups of StudioBoss Pro projects."
+    },
+    "/users/{userId}/presets/{presetId}": {
+      "schema": { "$ref": "#/entities/CloudPresetTemplate" },
+      "description": "User-scoped cloud LUT, speed ramp, and editing presets."
+    },
+    "/users/{userId}/cloudExports/{exportId}": {
+      "schema": { "$ref": "#/entities/CloudExportRecord" },
+      "description": "User-scoped cloud export ledger."
+    }
+  }
+}

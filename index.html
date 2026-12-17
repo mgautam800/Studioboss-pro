@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioBoss Pro — Professional Mobile Video, Photo & Audio Studio</title>
+  <style>
+    :root {
+      --bg-deep: #080910;
+      --bg-surface: #111421;
+      --bg-surface-2: #191E30;
+      --purple: #A855F7;
+      --magenta: #EC4899;
+      --blue: #35C8FF;
+      --gold: #FFC857;
+      --emerald: #22C55E;
+      --text-main: #FFFFFF;
+      --text-muted: #9EA6C3;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.18), transparent 38%),
+                  radial-gradient(circle at 85% 20%, rgba(53, 200, 255, 0.15), transparent 40%),
+                  var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1140px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 9, 16, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--magenta));
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 42px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 200, 87, 0.12);
+      border: 1px solid rgba(255, 200, 87, 0.4);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.35rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, var(--purple), var(--blue), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.04rem;
+      max-width: 56ch;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .specs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .specs-row span strong {
+      color: var(--text-main);
+    }
+
+    /* Interactive Mode Switcher Card */
+    .studio-panel {
+      background: linear-gradient(160deg, rgba(25, 30, 48, 0.92), rgba(17, 20, 33, 0.98));
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+    }
+
+    .switcher-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      margin-bottom: 16px;
+    }
+
+    .mode-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .mode-pill.active-reel {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .mode-pill.active-pro {
+      background: rgba(53, 200, 255, 0.22);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .mode-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .mode-ratio {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .flip-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+    }
+
+    .flip-btn.flipped {
+      transform: rotate(180deg);
+    }
+
+    .preview-stage {
+      background: #04050A;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-canvas {
+      border-radius: 12px;
+      border: 2px solid var(--blue);
+      background: radial-gradient(circle at center, rgba(168, 85, 247, 0.26), rgba(8, 9, 16, 0.96));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      position: relative;
+      transition: all 0.28s ease;
+    }
+
+    .preview-canvas.reel {
+      width: 132px;
+      height: 234px;
+      border-color: var(--purple);
+    }
+
+    .preview-canvas.pro {
+      width: 100%;
+      max-width: 360px;
+      height: 202px;
+      border-color: var(--blue);
+    }
+
+    .safe-zone-box {
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(53, 200, 255, 0.55);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .preset-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip.active {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: rgba(255, 200, 87, 0.12);
+    }
+
+    /* Sections */
+    section {
+      padding: 36px 0;
+    }
+
+    .section-head {
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(168, 85, 247, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: rgba(53, 200, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      margin-top: 24px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <!-- StudioBoss Pro Crown S Emblem -->
+        <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sbGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#A855F7" />
+              <stop offset="55%" stop-color="#EC4899" />
+              <stop offset="100%" stop-color="#35C8FF" />
+            </linearGradient>
+          </defs>
+          <rect x="3" y="3" width="58" height="58" rx="16" fill="#111421" stroke="url(#sbGrad)" stroke-width="2.5" />
+          <path d="M18 22L23 12L32 18L41 12L46 22H18Z" fill="#FFC857" />
+          <path d="M40 27H25C22.8 27 21 28.8 21 31C21 33.2 22.8 35 25 35H38C40.2 35 42 36.8 42 39C42 41.2 40.2 43 38 43H22" stroke="url(#sbGrad)" stroke-width="5.2" stroke-linecap="round" />
+        </svg>
+        <div>
+          <span>StudioBoss Pro</span>
+          <span class="brand-tag">NEON CINEMA SUITE</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#modes">Modes</a>
+        <a href="#studios">Studios</a>
+        <a href="#export">4K Export</a>
+      </nav>
+
+      <a href="#modes" class="btn btn-primary">Try Mode Switcher</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="modes">
+      <div>
+        <div class="pill">Android Native • Kotlin &amp; Media3</div>
+        <h1>Edit Reels &amp; Pro Cinema <span class="gradient-text">Like a Boss.</span></h1>
+        <p>
+          StudioBoss Pro combines a real multi-track timeline, Chroma Key green screen, keyframes,
+          speed curves, audio mastering, RAW photo tools, and AI creative studio — with instant switching
+          between <strong>Reel Mode (9:16)</strong> and <strong>Pro Mode (16:9)</strong>.
+        </p>
+        <div class="hero-actions">
+          <a href="#studios" class="btn btn-primary">Explore Studios</a>
+          <a href="#export" class="btn btn-outline">Export Capabilities</a>
+        </div>
+        <div class="specs-row">
+          <span><strong>480p – 4K</strong> MP4 Export</span>
+          <span><strong>24 – 60 FPS</strong> H.264 / H.265</span>
+          <span><strong>9:16 &amp; 16:9</strong> Live Mode Flip</span>
+        </div>
+      </div>
+
+      <!-- Interactive Mode Switcher Widget -->
+      <div class="studio-panel" aria-label="Interactive Video Mode Switcher">
+        <div class="switcher-bar">
+          <button type="button" id="reelPill" class="mode-pill active-reel" onclick="setMode('reel')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="6" y="2.5" width="12" height="19" rx="3" stroke="#A855F7" stroke-width="2" />
+              <path d="M10 9.5L15 12L10 14.5V9.5Z" fill="#FFFFFF" />
+            </svg>
+            <span>
+              <span class="mode-label">Reel Mode</span>
+              <span class="mode-ratio">9:16 • 60fps</span>
+            </span>
+          </button>
+
+          <button type="button" id="flipBtn" class="flip-btn" title="Switch between Reel Mode and Pro Mode" onclick="flipMode()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 16L3 12L7 8M3 12H21M17 8L21 12L17 16" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button type="button" id="proPill" class="mode-pill" onclick="setMode('pro')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 6L9 3.5L12 5.5L15 3.5L17 6" stroke="#FFC857" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="2.5" y="7.5" width="19" height="12.5" rx="2.5" stroke="#35C8FF" stroke-width="2" />
+              <path d="M10 11L15 13.75L10 16.5V11Z" fill="#FFFFFF" />
+            </svg>
+            <span>
+              <span class="mode-label">Pro Mode</span>
+              <span class="mode-ratio">16:9 • 4K</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="preview-stage">
+          <div id="previewCanvas" class="preview-canvas reel">
+            <div id="safeZone" class="safe-zone-box"></div>
+            <strong id="previewTitle" style="font-size: 0.96rem;">Reels &amp; Shorts (9:16)</strong>
+            <span id="previewMeta" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+              IG Reels • FB Reels • YT Shorts
+            </span>
+            <span id="previewBadge" style="margin-top: 10px; font-size: 0.72rem; color: var(--gold); font-weight: 700;">
+              SAFE ZONE ON • 60 FPS
+            </span>
+          </div>
+        </div>
+
+        <div id="presetRow" class="preset-row"></div>
+      </div>
+    </section>
+
+    <section id="studios">
+      <div class="section-head">
+        <h2>Complete Creative Suite</h2>
+        <p>Every editing workflow organized into focused, hardware-accelerated Android studios.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <span class="card-badge">VIDEO TIMELINE</span>
+          <h3>Multi-Track Editor</h3>
+          <p>Trim, split, duplicate, freeze-frame, beat markers, PIP overlays, keyframes, and speed curves.</p>
+        </article>
+        <article class="card">
+          <span class="card-badge">CHROMA &amp; LUTs</span>
+          <h3>Green Screen &amp; Grading</h3>
+          <p>Real green-screen chroma keying with tolerance, spill suppression, brightness, contrast, HSL &amp; LUT presets.</p>
+        </article>
+        <article class="card">
+          <span class="card-badge">AUDIO STUDIO</span>
+          <h3>Waveform &amp; Voiceover</h3>
+          <p>Live mic recording, WAV/M4A export, trim &amp; cut, fade-in/out, bass/echo EQ, and auto audio ducking.</p>
+        </article>
+        <article class="card">
+          <span class="card-badge">PHOTO LAB</span>
+          <h3>Color &amp; Retouching</h3>
+          <p>Exposure, temperature, tint, vignette, grain, pixelate, drawing strokes, stickers, frames &amp; PNG/JPEG export.</p>
+        </article>
+        <article class="card">
+          <span class="card-badge">AI CREATIVE LAB</span>
+          <h3>Gemini-Powered Tools</h3>
+          <p>AI photo generation, background removal, image enhancement, auto captions, and AI music score creation.</p>
+        </article>
+        <article class="card" id="export">
+          <span class="card-badge">MEDIA3 ENGINE</span>
+          <h3>480p to 4K MP4 Export</h3>
+          <p>Hardware-capable Media3 Transformer export with 24/25/30/50/60 FPS, Gallery save, and Export History.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span><strong>StudioBoss Pro</strong> • Neon Cinema Design System</span>
+    <span>Package: com.aistudio.studioboss.kxmpzq • Android 8.0+ (API 26–36)</span>
+  </footer>
+
+  <script>
+    let currentMode = "reel";
+    const presetsByMode = {
+      reel: [
+        { name: "IG Reels Viral", info: "VIVID POP • HERO RAMP • 60 FPS" },
+        { name: "YT Shorts Punch", info: "CYBER NEON • BULLET SPEED • 60 FPS" },
+        { name: "FB Reels Story", info: "WARM FILM • MONTAGE • 30 FPS" }
+      ],
+      pro: [
+        { name: "YT Cinema 24fps", info: "CINEMA TEAL • 24 FPS • DUCKING ON" },
+        { name: "YT Vlog 60fps", info: "VIVID POP • 60 FPS • DUCKING ON" },
+        { name: "FB Watch Pro", info: "TEAL ORANGE • 30 FPS • DUCKING ON" }
+      ]
+    };
+
+    function setMode(mode) {
+      currentMode = mode;
+      const reelPill = document.getElementById("reelPill");
+      const proPill = document.getElementById("proPill");
+      const flipBtn = document.getElementById("flipBtn");
+      const canvas = document.getElementById("previewCanvas");
+      const safeZone = document.getElementById("safeZone");
+      const title = document.getElementById("previewTitle");
+      const meta = document.getElementById("previewMeta");
+      const badge = document.getElementById("previewBadge");
+
+      if (mode === "reel") {
+        reelPill.className = "mode-pill active-reel";
+        proPill.className = "mode-pill";
+        flipBtn.classList.remove("flipped");
+        canvas.className = "preview-canvas reel";
+        safeZone.style.display = "block";
+        title.textContent = "Reel Mode (9:16)";
+        meta.textContent = "IG Reels • FB Reels • YT Shorts";
+        badge.textContent = presetsByMode.reel[0].info;
+      } else {
+        reelPill.className = "mode-pill";
+        proPill.className = "mode-pill active-pro";
+        flipBtn.classList.add("flipped");
+        canvas.className = "preview-canvas pro";
+        safeZone.style.display = "none";
+        title.textContent = "Pro Mode (16:9)";
+        meta.textContent = "YouTube Long • FB Watch • 4K Cinema";
+        badge.textContent = presetsByMode.pro[0].info;
+      }
+      renderPresets(0);
+    }
+
+    function flipMode() {
+      setMode(currentMode === "reel" ? "pro" : "reel");
+    }
+
+    function renderPresets(activeIdx) {
+      const row = document.getElementById("presetRow");
+      const badge = document.getElementById("previewBadge");
+      const list = presetsByMode[currentMode];
+      row.innerHTML = "";
+      list.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-chip" + (idx === activeIdx ? " active" : "");
+        btn.textContent = item.name;
+        btn.onclick = () => {
+          badge.textContent = item.info;
+          renderPresets(idx);
+        };
+        row.appendChild(btn);
+      });
+    }
+
+    setMode("reel");
+  </script>
+</body>
+</html>

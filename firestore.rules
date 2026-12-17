@@ -1,0 +1,172 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all reads/writes unless explicitly allowed below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.studioHandle is string && data.studioHandle.size() >= 1 && data.studioHandle.size() <= 40 &&
+             data.defaultAspectRatio in ['16:9', '9:16', '1:1', '4:5', '21:9'] &&
+             data.proTier is bool;
+    }
+
+    function isValidCloudProject(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.projectType in ['PHOTO', 'VIDEO', 'AUDIO', 'AI_ART', 'AI_MUSIC'] &&
+             data.aspectRatio is string && data.aspectRatio.size() >= 1 && data.aspectRatio.size() <= 20 &&
+             data.resolutionLabel is string && data.resolutionLabel.size() >= 1 && data.resolutionLabel.size() <= 20 &&
+             data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+             data.clipCount is int && data.clipCount >= 0 && data.clipCount <= 100 &&
+             data.configMap is map &&
+             (!('tags' in data) || (data.tags is list && data.tags.size() <= 10 && (data.tags.size() == 0 || data.tags[0] is string)));
+    }
+
+    function isValidPresetTemplate(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.category in ['LUT', 'SPEED_CURVE', 'VIDEO_TEMPLATE', 'AUDIO_CHAIN', 'PHOTO_LOOK'] &&
+             data.lutName is string && data.lutName.size() <= 40 &&
+             data.speedPreset is string && data.speedPreset.size() <= 40 &&
+             data.transitionName is string && data.transitionName.size() <= 40 &&
+             data.aspectRatio is string && data.aspectRatio.size() >= 1 && data.aspectRatio.size() <= 20 &&
+             data.brightness is number && data.brightness >= -1.0 && data.brightness <= 1.0 &&
+             data.contrast is number && data.contrast >= -1.0 && data.contrast <= 2.0 &&
+             data.saturation is number && data.saturation >= -100.0 && data.saturation <= 100.0;
+    }
+
+    function isValidCloudExport(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 100 &&
+             data.mediaType in ['PHOTO', 'VIDEO', 'AUDIO'] &&
+             data.format in ['JPEG', 'PNG', 'MP4', 'WAV', 'M4A'] &&
+             data.resolution is string && data.resolution.size() >= 1 && data.resolution.size() <= 30 &&
+             data.fileSizeBytes is int && data.fileSizeBytes >= 0;
+    }
+
+    // 1. User Studio Profile
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'studioHandle', 'defaultAspectRatio', 'proTier', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'studioHandle', 'defaultAspectRatio', 'proTier', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'studioHandle', 'defaultAspectRatio', 'proTier', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2. Cloud Project Backups
+      match /cloudProjects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'projectType', 'aspectRatio', 'resolutionLabel', 'durationMs', 'clipCount', 'configMap', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'projectType', 'aspectRatio', 'resolutionLabel', 'durationMs', 'clipCount', 'configMap', 'tags', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCloudProject(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidCloudProject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'projectType', 'aspectRatio', 'resolutionLabel', 'durationMs', 'clipCount', 'configMap', 'tags', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      // 3. Cloud Presets & LUT Templates
+      match /presets/{presetId} {
+        allow get: if isOwner(userId) && isValidId(presetId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(presetId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'lutName', 'speedPreset', 'transitionName', 'aspectRatio', 'brightness', 'contrast', 'saturation', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'lutName', 'speedPreset', 'transitionName', 'aspectRatio', 'brightness', 'contrast', 'saturation', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidPresetTemplate(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(presetId) &&
+                         isValidPresetTemplate(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'lutName', 'speedPreset', 'transitionName', 'aspectRatio', 'brightness', 'contrast', 'saturation', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(presetId);
+      }
+
+      // 4. Cloud Export Ledger
+      match /cloudExports/{exportId} {
+        allow get: if isOwner(userId) && isValidId(exportId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(exportId) &&
+                         incoming().keys().hasAll(['userId', 'projectName', 'mediaType', 'format', 'resolution', 'fileSizeBytes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectName', 'mediaType', 'format', 'resolution', 'fileSizeBytes', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCloudExport(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(exportId) &&
+                         isValidCloudExport(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['projectName', 'resolution', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(exportId);
+      }
+    }
+  }
+}
